@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>MTILL — Maslo_Tilka_iLL</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080808;
+  --panel:#111;
+  --line:#292929;
+  --text:#f5f5f5;
+  --muted:#777;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Manrope,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body:before {
+  content:"";
+  position:fixed;
+  inset:-30%;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 20% 20%,#292929,transparent 35%),
+    radial-gradient(ellipse at 80% 75%,#1b1b1b,transparent 35%);
+  animation:move 18s ease-in-out infinite alternate;
+}
+@keyframes move {
+  to {transform:translate(3%,3%) scale(1.1)}
+}
+@keyframes appear {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+.wrap {width:min(1150px,calc(100% - 36px));margin:auto}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:#080808df;
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid #ffffff15;
+}
+.header {
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.logo {
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:-1.5px;
+}
+.logo small {
+  display:block;
+  color:#777;
+  font:9px "DM Mono",monospace;
+  letter-spacing:2px;
+}
+nav {display:flex;gap:5px}
+nav button {
+  background:none;
+  border:0;
+  color:#888;
+  padding:12px;
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  transition:.2s;
+}
+nav button:hover,nav button.active {
+  color:white;
+  background:#ffffff0c;
+}
+.btn {
+  padding:11px 16px;
+  background:#eee;
+  color:#080808;
+  border:1px solid #eee;
+  border-radius:3px;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  transition:.2s;
+}
+.btn:hover {background:white;transform:translateY(-2px)}
+.btn.dark {background:transparent;color:white;border-color:#444}
+.hero {
+  padding:75px 0 45px;
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  animation:appear .6s ease;
+}
+.eyebrow {
+  color:#888;
+  font:10px "DM Mono",monospace;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+h1 {
+  font-size:clamp(48px,9vw,95px);
+  line-height:.9;
+  letter-spacing:-8px;
+  margin:0;
+  font-weight:800;
+}
+h1 span {color:#777}
+.hero p {
+  color:#888;
+  font-size:12px;
+  line-height:1.9;
+  max-width:430px;
+  margin-top:23px;
+}
+.counter {text-align:right}
+.counter strong {
+  font:40px "DM Mono",monospace;
+}
+.counter small {
+  display:block;
+  color:#777;
+  font:9px "DM Mono",monospace;
+  letter-spacing:2px;
+}
+hr {border:0;border-top:1px solid #252525;margin:0 0 25px}
+.page {animation:appear .35s ease}
+.hidden {display:none!important}
+.toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:20px 0;
+}
+input,textarea {
+  background:#101010;
+  border:1px solid #303030;
+  color:white;
+  padding:12px;
+  border-radius:3px;
+  outline:none;
+  width:100%;
+  font-size:12px;
+}
+input:focus,textarea:focus {border-color:#888}
+.search {max-width:300px}
+table {
+  border-collapse:collapse;
+  width:100%;
+  background:#101010;
+}
+th {
+  color:#777;
+  font:9px "DM Mono",monospace;
+  letter-spacing:1px;
+  text-align:left;
+  padding:16px;
+  border-bottom:1px solid #292929;
+}
+td {
+  padding:17px 16px;
+  border-bottom:1px solid #242424;
+  font-size:12px;
+}
+tr:hover td {background:#ffffff08}
+.rank {color:#777;font-family:"DM Mono",monospace}
+.empty {
+  padding:65px 20px;
+  text-align:center;
+  border:1px solid #292929;
+  background:#101010;
+}
+.empty h3 {font-size:14px}
+.empty p {font-size:11px;color:#777;line-height:1.8}
+.panel {
+  background:#101010;
+  border:1px solid #292929;
+  padding:25px;
+  border-radius:3px;
+}
+.panel h2 {font-size:19px;margin:0 0 10px}
+.muted {color:#777;font-size:11px;line-height:1.8}
+.field {margin:17px 0}
+.field label {
+  display:block;
+  color:#888;
+  font:9px "DM Mono",monospace;
+  margin-bottom:8px;
+  letter-spacing:1px;
+}
+textarea {min-height:100px;resize:vertical}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.requirement {
+  padding:20px 0;
+  border-top:1px solid #292929;
+  display:flex;
+  gap:20px;
+}
+.requirement:last-child {border-bottom:1px solid #292929}
+.number {font:12px "DM Mono",monospace;color:#777}
+.requirement strong {font-size:13px}
+.requirement p {margin:6px 0 0}
+.staff-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.staff-card {
+  background:#111;
+  border:1px solid #292929;
+  padding:17px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.avatar {
+  width:38px;height:38px;
+  background:#292929;
+  display:grid;place-items:center;
+  font:13px "DM Mono",monospace;
+  overflow:hidden;
+}
+.avatar img {width:100%;height:100%;object-fit:cover}
+.staff-name {font-size:11px;font-weight:800}
+.staff-tag {font:9px "DM Mono",monospace;color:#888;margin-top:5px}
+.role {
+  margin-left:auto;
+  border:1px solid #444;
+  padding:5px 7px;
+  font:9px "DM Mono",monospace;
+  color:#bbb;
+}
+footer {
+  margin-top:80px;
+  padding:25px 0;
+  border-top:1px solid #292929;
+  color:#666;
+  font:9px "DM Mono",monospace;
+  display:flex;
+  justify-content:space-between;
+}
+.toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#eee;
+  color:#111;
+  padding:12px 20px;
+  font-size:11px;
+  opacity:0;
+  transition:.2s;
+  z-index:50;
+}
+.toast.show {opacity:1}
+@media(max-width:700px) {
+  .header {flex-wrap:wrap;padding:13px 0}
+  nav {order:3;width:100%;overflow-x:auto}
+  nav button {white-space:nowrap}
+  .hero {padding:50px 0 30px;display:block}
+  h1 {letter-spacing:-5px}
+  .counter {text-align:left;margin-top:25px}
+  .grid,.staff-grid {grid-template-columns:1fr}
+  .toolbar {flex-direction:column;align-items:stretch}
+  .search {max-width:none}
+  .table-wrap {overflow-x:auto}
+  table {min-width:550px}
+  footer {flex-direction:column;gap:12px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="wrap header">
+  <div class="logo">MTILL<small>MASLO_TILKA_iLL</small></div>
+  <nav>
+    <button class="active" data-page="levels">Levels</button>
+    <button data-page="submit">Submit</button>
+    <button data-page="staff">Staff</button>
+    <button data-page="rules">Rules</button>
+  </nav>
+  <button class="btn dark" id="login">Staff login</button>
+</div>
+</header>
+
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="eyebrow">Geometry Dash / Community List</div>
+    <h1>MASLO<span>_</span><br>TILKA<span>iLL</span></h1>
+    <p>A community-driven Geometry Dash level list. Find levels, check rankings or submit your own.</p>
+  </div>
+  <div class="counter">
+    <strong id="count">00</strong>
+    <small>RANKED LEVELS</small>
+  </div>
+</section>
+<hr>
+
+<!-- LEVELS -->
+<section id="levels" class="page">
+  <div class="toolbar">
+    <div class="eyebrow">Main level list</div>
+    <input class="search" id="search" placeholder="Search levels or creators...">
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>RANK</th><th>LEVEL</th><th>CREATOR</th><th>VERIFIER</th><th>STATUS</th></tr>
+      </thead>
+      <tbody id="levelsRows"></tbody>
+    </table>
+  </div>
+  <div id="empty" class="empty">
+    <h3>The list is empty</h3>
+    <p>No levels have been ranked yet.<br>Be the first to submit a level.</p>
+  </div>
+</section>
+
+<!-- SUBMIT -->
+<section id="submit" class="page hidden">
+<div class="grid">
+  <div class="panel">
+    <div class="eyebrow">Submission / 01</div>
+    <h2>Submit a level</h2>
+    <p class="muted">No account required. Fill in the information below.</p>
+    <form id="submitForm">
+      <div class="field">
+        <label>LEVEL NAME *</label>
+        <input id="levelName" required maxlength="100">
+      </div>
+      <div class="field">
+        <label>CREATOR *</label>
+        <input id="creator" required maxlength="80">
+      </div>
+      <div class="field">
+        <label>VERIFIER</label>
+        <input id="verifier" maxlength="80">
+      </div>
+      <div class="field">
+        <label>VIDEO / PROOF LINK *</label>
+        <input id="proof" type="url" required>
+      </div>
+      <div class="field">
+        <label>ADDITIONAL INFORMATION</label>
+        <textarea id="notes" maxlength="1000"></textarea>
+      </div>
+      <button class="btn" type="submit" id="send">Send submission ↗</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">Review process / 02</div>
+    <h2>How it works</h2>
+    <p class="muted">
+      01 — Submit your level.<br><br>
+      02 — Moderators review the proof.<br><br>
+      03 — Accepted levels are added to the list.<br><br>
+      Submitting does not guarantee placement.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- STAFF -->
+<section id="staff" class="page hidden">
+  <div class="eyebrow">The people behind MTILL</div>
+  <h2>Staff team</h2>
+  <p class="muted">Administrators and moderators of the list.</p>
+  <div id="staffRows" class="staff-grid">
+    <div class="panel">
+      <h2>Staff directory</h2>
+      <p class="muted">Staff members will appear here after their Discord accounts have been assigned roles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="rules" class="page hidden">
+<div class="panel">
+  <div class="eyebrow">MTILL / Requirements</div>
+  <h2>Level requirements</h2>
+  <p class="muted">Every submitted level must meet all four requirements.</p>
+
+  <div class="requirement">
+    <span class="number">01</span>
+    <div>
+      <strong>Physically possible</strong>
+      <p class="muted">The level must be physically possible to complete.</p>
+    </div>
+  </div>
+
+  <div class="requirement">
+    <span class="number">02</span>
+    <div>
+      <strong>Maximum 20 CPS</strong>
+      <p class="muted">The level must not exceed 20 clicks per second.</p>
+    </div>
+  </div>
+
+  <div class="requirement">
+    <span class="number">03</span>
+    <div>
+      <strong>Minimum 15 seconds</strong>
+      <p class="muted">The level must have a duration of at least 15 seconds.</p>
+    </div>
+  </div>
+
+  <div class="requirement">
+    <span class="number">04</span>
+    <div>
+      <strong>Decoration required</strong>
+      <p class="muted">The level must contain decoration.</p>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<footer class="wrap">
+<span>MTILL — MASLO_TILKA_iLL</span>
+<span>GEOMETRY DASH COMMUNITY PROJECT</span>
+<span>2026</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://smwbrbigtxfafvjbuubs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_q7q1NUHqvQhDOshSNfHJZw_mlI0F-qo";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let levels = [];
+
+const $ = id => document.getElementById(id);
+
+function toast(message) {
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+function escapeHTML(value) {
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function setPage(page) {
+  document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
+  $(page).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(el=>{
+    el.classList.toggle("active",el.dataset.page===page);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>setPage(button.dataset.page));
+});
+
+function renderLevels() {
+  const q=$("search").value.toLowerCase();
+  const filtered=levels.filter(level=>
+    [level.name,level.creator,level.verifier]
+    .some(v=>String(v||"").toLowerCase().includes(q))
+  );
+
+  $("count").textContent=String(levels.length).padStart(2,"0");
+  $("empty").style.display=filtered.length?"none":"block";
+
+  $("levelsRows").innerHTML=filtered.map((level,i)=>`
+    <tr>
+      <td class="rank">#${escapeHTML(level.position||i+1)}</td>
+      <td>${escapeHTML(level.name)}</td>
+      <td>${escapeHTML(level.creator||"—")}</td>
+      <td>${escapeHTML(level.verifier||"—")}</td>
+      <td>${escapeHTML(level.status||"RANKED")}</td>
+    </tr>
+  `).join("");
+}
+
+$("search").addEventListener("input",renderLevels);
+
+async function loadLevels() {
+  const {data,error}=await db
+    .from("levels")
+    .select("id,position,name,creator,verifier,status")
+    .order("position",{ascending:true});
+
+  if(error) {
+    console.error(error);
+    toast("Database setup is not finished.");
+    return;
+  }
+
+  levels=data||[];
+  renderLevels();
+}
+
+async function loadStaff() {
+  const {data,error}=await db
+    .from("staff_members")
+    .select("discord_id,display_name,avatar_url,role,tag")
+    .order("display_name");
+
+  if(error) {
+    console.warn("Staff table is not ready:",error.message);
+    return;
+  }
+
+  const members=data||[];
+
+  $("staffRows").innerHTML=members.length
+    ? members.map(member=>`
+      <div class="staff-card">
+        <div class="avatar">
+          ${member.avatar_url
+            ? `<img src="${escapeHTML(member.avatar_url)}" alt="">`
+            : escapeHTML((member.display_name||"?")[0])}
+        </div>
+        <div>
+          <div class="staff-name">${escapeHTML(member.display_name)}</div>
+          <div class="staff-tag">${escapeHTML(member.tag||"")}</div>
+        </div>
+        <span class="role">${escapeHTML(member.role||"STAFF")}</span>
+      </div>
+    `).join("")
+    : '<div class="panel"><h2>No staff members yet</h2><p class="muted">The staff directory is currently empty.</p></div>';
+}
+
+$("submitForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const payload={
+    level_name:$("levelName").value.trim(),
+    creator:$("creator").value.trim(),
+    verifier:$("verifier").value.trim()||null,
+    proof_url:$("proof").value.trim(),
+    notes:$("notes").value.trim()||null
+  };
+
+  $("send").disabled=true;
+  $("send").textContent="Sending...";
+
+  const {error}=await db.from("submissions").insert(payload);
+
+  $("send").disabled=false;
+  $("send").textContent="Send submission ↗";
+
+  if(error) {
+    console.error(error);
+    toast("Could not send. Check database setup.");
+    return;
+  }
+
+  e.target.reset();
+  toast("Submission sent successfully.");
+});
+
+async function login() {
+  const {error}=await db.auth.signInWithOAuth({
+    provider:"discord",
+    options:{redirectTo:window.location.href}
+  });
+  if(error)toast(error.message);
+}
+
+$("login").addEventListener("click",login);
+
+db.auth.onAuthStateChange((event,session)=>{
+  $("login").textContent=session?.user
+    ? "Staff account"
+    : "Staff login";
+});
+
+loadLevels();
+loadStaff();
+</script>
+</body>
+</html>
